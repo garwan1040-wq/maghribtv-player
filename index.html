@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الجزيرة على يوتيوب</title>
+<style>html,body,#player{width:100%;height:100%;background:#000;margin:0;border:0;display:block;overflow:hidden}</style>
+<div id="player"></div>
+<script>
+'use strict';
+var player;
+function report(state, code) {
+ if (parent !== window) parent.postMessage({kind:'mgtv-yt-1',state:state,code:code}, '*');
+}
+function onYouTubeIframeAPIReady() {
+ player = new YT.Player('player', {
+  videoId:'FelGGahCbS8', width:'100%', height:'100%',
+  playerVars:{origin:location.origin,autoplay:1,playsinline:1,controls:1,fs:0},
+  events:{
+   onReady:function(e){report('ready');e.target.playVideo();},
+   onStateChange:function(e){report('state',e.data);},
+   onAutoplayBlocked:function(){report('blocked');},
+   onError:function(e){report('error',e.data);}
+  }
+ });
+}
+window.addEventListener('message',function(e) {
+ if (e.source !== parent || parent === window || !player || !player.playVideo) return;
+ if (e.origin !== 'null' && e.origin !== location.origin && e.origin !== 'file://') return;
+ if (e.data === 'mgtv:play') player.playVideo();
+ if (e.data === 'mgtv:pause') player.pauseVideo();
+});
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</html>
