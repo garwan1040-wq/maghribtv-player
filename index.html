@@ -25,8 +25,9 @@ function onYouTubeIframeAPIReady() {
  });
 }
 window.addEventListener('message',function(e) {
- if (e.source !== parent || parent === window || !player || !player.playVideo) return;
- if (e.origin !== 'null' && e.origin !== location.origin && e.origin !== 'file://') return;
+ if (e.source !== parent || !player || !player.playVideo) return;
+ // Only the embedding parent may play or pause this fixed public stream.
+ if (parent === window) return;
  if (e.data === 'mgtv:play') player.playVideo();
  if (e.data === 'mgtv:pause') player.pauseVideo();
 });
