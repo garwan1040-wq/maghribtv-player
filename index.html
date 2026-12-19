@@ -3,18 +3,21 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الجزيرة على يوتيوب</title>
+<title>البث المباشر على يوتيوب</title>
 <style>html,body,#player{width:100%;height:100%;background:#000;margin:0;border:0;display:block;overflow:hidden}</style>
 <div id="player"></div>
 <script>
 'use strict';
 var player;
+var allowed = ["FelGGahCbS8","ppgTP8xQQsM","O1pGmVtj2Y8","ntCQbyvAKG0","IsJTAdC3-Jw","lsOqkXH9reI","2lJZPT6OljI","TiPYdMXt_XI"];
+var live = new URLSearchParams(location.search).get('live') || allowed[0];
 function report(state, code) {
  if (parent !== window) parent.postMessage({kind:'mgtv-yt-1',state:state,code:code}, '*');
 }
 function onYouTubeIframeAPIReady() {
+ if (allowed.indexOf(live) === -1) { report('error', 2); return; }
  player = new YT.Player('player', {
-  videoId:'FelGGahCbS8', width:'100%', height:'100%',
+  videoId:live, width:'100%', height:'100%',
   playerVars:{origin:location.origin,autoplay:1,playsinline:1,controls:1,fs:0},
   events:{
    onReady:function(e){report('ready');e.target.playVideo();},
@@ -26,7 +29,7 @@ function onYouTubeIframeAPIReady() {
 }
 window.addEventListener('message',function(e) {
  if (e.source !== parent || !player || !player.playVideo) return;
- // Only the embedding parent may play or pause this fixed public stream.
+ // Only the embedding parent may play or pause the selected public stream.
  if (parent === window) return;
  if (e.data === 'mgtv:play') player.playVideo();
  if (e.data === 'mgtv:pause') player.pauseVideo();
